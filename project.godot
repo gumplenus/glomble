@@ -13,7 +13,7 @@ config_version=5
 config/name="glomble"
 run/main_scene="uid://bn1phe44mdrls"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://dihvitcvfsdrn"
 
 [display]
 

@@ -122,14 +122,11 @@ shape = SubResource("RectangleShape2D_780q3")
 
 [node name="PowerBarUI" type="Control" parent="CanvasLayer" unique_id=678565028]
 layout_mode = 3
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
+anchors_preset = 0
 offset_left = 100.0
-offset_top = -130.0
+offset_top = 120.0
 offset_right = 300.0
-offset_bottom = -90.0
-grow_vertical = 0
+offset_bottom = 160.0
 
 [node name="Fill" type="ColorRect" parent="CanvasLayer/PowerBarUI" unique_id=1330702496]
 layout_mode = 0
