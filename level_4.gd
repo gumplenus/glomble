@@ -59,6 +59,11 @@ func _ready():
 		camera.position = Vector2(960.0, 540.0)
 		camera.zoom = Vector2.ONE
 
+	var saved = GameState.get_saved_objects("Level4")
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if saved.has(node.name):
+			node.global_position.x = saved[node.name]
+
 	add_child(stretch_player)
 	stretch_player.stream = load("res://sounds/stretch.wav")
 	sound_length = stretch_player.stream.get_length()
@@ -181,10 +186,12 @@ func _input(event):
 			if touches.size() == 2:
 				is_dragging_ball = false
 				is_panning = false
-				if dragged_object:
-					if dragged_object is RigidBody2D:
-						dragged_object.freeze = false
-					dragged_object = null
+			if dragged_object:
+				GameState.save_object_x("Level4", dragged_object.name, dragged_object.global_position.x)
+				if dragged_object is RigidBody2D:
+					dragged_object.freeze = false
+				dragged_object = null
+
 				var pts = touches.values()
 				pinch_start_dist = pts.front().distance_to(pts.back())
 				pinch_start_zoom = camera.zoom.x
@@ -410,6 +417,8 @@ func show_result(is_success):
 
 func _on_result_ok_pressed():
 	if last_result_success:
+		GameState.clear_level_objects("Level4")
+		GameState.save_progress(4)
 		get_tree().call_deferred("change_scene_to_file", "res://main.tscn")
 	else:
 		get_tree().call_deferred("reload_current_scene")

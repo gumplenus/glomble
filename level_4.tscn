@@ -79,6 +79,13 @@ size = Vector2(30, 30)
 
 [node name="Level4" type="Node2D" unique_id=1606107781]
 
+[node name="SkyExtension" type="ColorRect" parent="." unique_id=649472740]
+offset_left = -888.0
+offset_top = -599.0
+offset_right = 4488.0
+offset_bottom = -458.0
+color = Color(0.23921569, 0.69411767, 0.89411765, 1)
+
 [node name="Background" type="Sprite2D" parent="." unique_id=1795165695]
 position = Vector2(1800, 540)
 scale = Vector2(4, 2.6)

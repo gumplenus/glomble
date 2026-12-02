@@ -23,15 +23,12 @@ var launch_elapsed = 0.0
 var start_pos = Vector2.ZERO
 var last_result_success = false
 
-var creak_cooldown: float = 0.0
-var creaked_seesaws: Dictionary = {}
 var creak_stop_timer: float = 0.0
-var hit_cooldown: float = 0.0
-var last_domino_fallen_sound_played: bool = false
+var creaked_seesaws: Dictionary = {}
+var played_hits: Dictionary = {}
 
 @onready var ball = get_parent().get_node("Ball")
 @onready var camera = get_parent().get_node_or_null("Camera2D")
-@onready var canvas_layer = get_parent().get_node("CanvasLayer")
 @onready var hit_player = get_parent().get_node("HitSound")
 @onready var fall_player = get_parent().get_node("FallSound")
 @onready var power_bar = get_parent().get_node("CanvasLayer/PowerBarUI")
@@ -52,6 +49,11 @@ func _ready():
 	if camera:
 		camera.position = Vector2(960.0, 540.0)
 		camera.zoom = Vector2.ONE
+
+	var saved = GameState.get_saved_objects("Level3")
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if saved.has(node.name):
+			node.global_position.x = saved[node.name]
 
 	add_child(stretch_player)
 	stretch_player.stream = load("res://sounds/stretch.wav")
@@ -78,27 +80,18 @@ func _ready():
 			amb_stream.loop_begin = 0
 			amb_stream.loop_end = int(amb_stream.get_length() * amb_stream.mix_rate)
 		ambient_player.stream = amb_stream
-		ambient_player.volume_db = -16.0
+		ambient_player.volume_db = -7.0
 		ambient_player.play()
 
 	add_child(result_player)
 	result_player.volume_db = -2.0
 	power_bar.visible = false
 
-	# Подключаем обработку столкновений ко всем физическим телам уровня
 	for child in get_parent().get_children():
 		if child is RigidBody2D:
 			child.contact_monitor = true
 			child.max_contacts_reported = 4
 			child.body_entered.connect(_on_rigid_body_collided.bind(child))
-
-	var fall_zone = get_parent().get_node_or_null("FallZone")
-	if fall_zone:
-		fall_zone.body_entered.connect(_on_fall_zone_body_entered)
-
-var played_hits: Dictionary = {}
-
-
 func _play_hit_sound():
 	var p = AudioStreamPlayer.new()
 	p.stream = hit_player.stream
@@ -118,19 +111,12 @@ func _on_rigid_body_collided(other_body: Node, self_body: RigidBody2D):
 			if not played_hits.has(key):
 				played_hits[key] = true
 				_play_hit_sound()
-	if not last_domino_fallen_sound_played and (other_body.name == "Ground" or other_body.name == "Domino4"):
-		if self_body.name == "Domino5" and abs(self_body.rotation_degrees) > 20.0:
-			last_domino_fallen_sound_played = true
-			if not fall_player.playing:
-				fall_player.play()
 
 func _get_min_zoom() -> float:
 	var vp_size = get_viewport().get_visible_rect().size
-	if vp_size.x <= 0:
-		return 0.65
-	# Подбираем зум так, чтобы ширина экрана охватывала ~2950 px (от шара до 5-й доминошки с отступами как на скриншоте 2)
-	var target_span = 2950.0
-	return clamp(vp_size.x / target_span, 0.62, 1.0)
+	if vp_size.x <= 0 or level_width <= 0:
+		return 0.55
+	return clamp(vp_size.x / level_width, 0.55, 1.0)
 
 func _clamp_camera():
 	if not camera:
@@ -140,13 +126,9 @@ func _clamp_camera():
 	camera.zoom = Vector2(z, z)
 	var half_w = (vp_size.x * 0.5) / z
 	var half_h = (vp_size.y * 0.5) / z
-	
-	# Не даём камере уходить левее левого края земли и правее 2950 px
 	var min_x = half_w
-	var max_x = max(min_x, 2950.0 - half_w)
+	var max_x = max(min_x, level_width - half_w)
 	camera.position.x = clamp(camera.position.x, min_x, max_x)
-	
-	# Удерживаем низ земли строго у нижнего края экрана без зелёного зазора снизу
 	var target_y = 1080.0 - half_h
 	camera.position.y = clamp(target_y, 200.0, 540.0)
 
@@ -175,6 +157,7 @@ func _input(event):
 				is_dragging_ball = false
 				is_panning = false
 				if dragged_object:
+					GameState.save_object_x("Level3", dragged_object.name, dragged_object.global_position.x)
 					dragged_object.freeze = false
 					dragged_object = null
 				var pts = touches.values()
@@ -225,6 +208,7 @@ func _input(event):
 		else:
 			is_panning = false
 			if dragged_object:
+				GameState.save_object_x("Level3", dragged_object.name, dragged_object.global_position.x)
 				dragged_object.freeze = false
 				dragged_object = null
 			if is_dragging_ball:
@@ -262,10 +246,6 @@ func _input(event):
 			power_fill.color = Color(1.0, 1.0 - pull_ratio, 0.0)
 
 func _process(delta):
-	if hit_cooldown > 0.0:
-		hit_cooldown -= delta
-	if creak_cooldown > 0.0:
-		creak_cooldown -= delta
 	if creak_stop_timer > 0.0:
 		creak_stop_timer -= delta
 		if creak_stop_timer <= 0.0 and creak_player.playing:
@@ -285,7 +265,6 @@ func _process(delta):
 			camera.position.x = lerp(camera.position.x, 960.0, 8.0 * delta)
 			_clamp_camera()
 
-		# Звук скрипа качелей — строго 1 раз на каждые качели
 	if has_launched and creak_player.stream:
 		for child in get_parent().get_children():
 			if child.name.begins_with("SeesawBoard") and child is RigidBody2D:
@@ -294,15 +273,6 @@ func _process(delta):
 					creak_player.play(5.677)
 					creak_stop_timer = 0.738
 					break
-
-	# Звук падения последней доминошки (Domino5) на траву
-	if has_launched and not last_domino_fallen_sound_played:
-		var d5 = get_parent().get_node_or_null("Domino5")
-		if d5 and abs(d5.rotation_degrees) > 55.0:
-			last_domino_fallen_sound_played = true
-			if not fall_player.playing:
-				fall_player.play()
-
 
 	if camera and has_launched and not is_panning and touches.size() < 2:
 		var chain_focus_x = -1.0
@@ -333,7 +303,7 @@ func _physics_process(delta):
 					objects_moving = true
 		if not objects_moving:
 			check_timer += delta
-			if check_timer > 0.65:
+			if check_timer > 1.1:
 				check_timer = 0.0
 				show_result(all_fallen)
 		else:
@@ -362,15 +332,13 @@ func show_result(is_success):
 
 func _on_result_ok_pressed():
 	if last_result_success:
+		GameState.clear_level_objects("Level3")
+		GameState.save_progress(4)
 		get_tree().call_deferred("change_scene_to_file", "res://level_4.tscn")
 	else:
 		get_tree().call_deferred("reload_current_scene")
 
-func _on_hit_area_body_entered(body):
-	if body is RigidBody2D and body != ball and not hit_player.playing:
-		hit_player.play()
-		
 func _on_fall_zone_body_entered(body):
-	if body.name == "Domino5":
+	if body.name == "Domino2":
 		if not fall_player.playing:
 			fall_player.play()

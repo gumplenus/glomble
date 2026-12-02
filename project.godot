@@ -15,6 +15,10 @@ run/main_scene="uid://bn1phe44mdrls"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://dihvitcvfsdrn"
 
+[autoload]
+
+GameState="*uid://l5rr2ptvxljp"
+
 [display]
 
 window/size/viewport_width=1920

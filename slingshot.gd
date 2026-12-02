@@ -75,7 +75,7 @@ func _ready():
 			amb_stream.loop_begin = 0
 			amb_stream.loop_end = int(amb_stream.get_length() * amb_stream.mix_rate)
 		ambient_player.stream = amb_stream
-		ambient_player.volume_db = -16.0
+		ambient_player.volume_db = -7.0
 		ambient_player.play()
 
 	add_child(result_player)
@@ -303,14 +303,18 @@ func show_result(is_success):
 
 func _on_result_ok_pressed():
 	if last_result_success:
-		if not is_level_2 and not is_level_3:
-			get_tree().call_deferred("change_scene_to_file", "res://level_2.tscn")
-		elif is_level_2:
+		if is_level_2:
+			Engine.set_meta("level_2_failed", false)
+			GameState.save_progress(3)
 			get_tree().call_deferred("change_scene_to_file", "res://level_3.tscn")
 		else:
-			get_tree().call_deferred("change_scene_to_file", "res://main.tscn")
+			GameState.save_progress(2)
+			get_tree().call_deferred("change_scene_to_file", "res://level_2.tscn")
 	else:
+		if is_level_2:
+			Engine.set_meta("level_2_failed", true)
 		get_tree().call_deferred("reload_current_scene")
+
 
 func _on_hit_area_body_entered(body):
 	if body.name.begins_with("Domino") and not hit_player.playing:
