@@ -126,9 +126,11 @@ func _on_rigid_body_collided(other_body: Node, self_body: RigidBody2D):
 
 func _get_min_zoom() -> float:
 	var vp_size = get_viewport().get_visible_rect().size
-	if vp_size.x <= 0 or level_width <= 0:
-		return 0.5
-	return clamp(vp_size.x / level_width, 0.25, 1.0)
+	if vp_size.x <= 0:
+		return 0.65
+	# Подбираем зум так, чтобы ширина экрана охватывала ~2950 px (от шара до 5-й доминошки с отступами как на скриншоте 2)
+	var target_span = 2950.0
+	return clamp(vp_size.x / target_span, 0.62, 1.0)
 
 func _clamp_camera():
 	if not camera:
@@ -138,12 +140,15 @@ func _clamp_camera():
 	camera.zoom = Vector2(z, z)
 	var half_w = (vp_size.x * 0.5) / z
 	var half_h = (vp_size.y * 0.5) / z
-	var extra_left = max(0.0, half_w - 960.0)
-	var min_x = half_w - extra_left
-	var max_x = max(min_x, level_width - half_w + extra_left)
+	
+	# Не даём камере уходить левее левого края земли и правее 2950 px
+	var min_x = half_w
+	var max_x = max(min_x, 2950.0 - half_w)
 	camera.position.x = clamp(camera.position.x, min_x, max_x)
-	var target_y = 540.0 - (half_h - 540.0) * 0.35
-	camera.position.y = clamp(target_y, 200.0, 620.0)
+	
+	# Удерживаем низ земли строго у нижнего края экрана без зелёного зазора снизу
+	var target_y = 1080.0 - half_h
+	camera.position.y = clamp(target_y, 200.0, 540.0)
 
 func _find_draggable_at(world_pos: Vector2) -> RigidBody2D:
 	for node in get_tree().get_nodes_in_group("draggable"):
@@ -357,7 +362,7 @@ func show_result(is_success):
 
 func _on_result_ok_pressed():
 	if last_result_success:
-		get_tree().call_deferred("change_scene_to_file", "res://main.tscn")
+		get_tree().call_deferred("change_scene_to_file", "res://level_4.tscn")
 	else:
 		get_tree().call_deferred("reload_current_scene")
 
