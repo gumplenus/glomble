@@ -339,6 +339,6 @@ func _on_result_ok_pressed():
 		get_tree().call_deferred("reload_current_scene")
 
 func _on_fall_zone_body_entered(body):
-	if body.name == "Domino2":
+	if body.name == "Domino5":
 		if not fall_player.playing:
 			fall_player.play()

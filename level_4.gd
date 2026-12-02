@@ -60,9 +60,18 @@ func _ready():
 		camera.zoom = Vector2.ONE
 
 	var saved = GameState.get_saved_objects("Level4")
-	for node in get_tree().get_nodes_in_group("draggable"):
-		if saved.has(node.name):
-			node.global_position.x = saved[node.name]
+	if not saved.is_empty():
+		for obj_name in ["Ramp", "Nail", "Domino1"]:
+			var obj = get_parent().get_node_or_null(obj_name)
+			if obj and saved.has(obj_name):
+				if obj is RigidBody2D:
+					obj.freeze = true
+				obj.global_position.x = saved[obj_name]
+		await get_tree().physics_frame
+		for obj_name in ["Ramp", "Nail", "Domino1"]:
+			var obj = get_parent().get_node_or_null(obj_name)
+			if obj and obj is RigidBody2D:
+				obj.freeze = false
 
 	add_child(stretch_player)
 	stretch_player.stream = load("res://sounds/stretch.wav")
@@ -290,6 +299,8 @@ func _process(delta):
 		if dragged_object == nail and balloon:
 			target_x = min(target_x, balloon.global_position.x - 135.0)
 		dragged_object.global_position.x = target_x
+		GameState.save_object_x("Level4", dragged_object.name, dragged_object.global_position.x)
+
 
 	if is_dragging_ball:
 		var world_pos = ball.get_global_mouse_position()

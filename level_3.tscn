@@ -293,3 +293,4 @@ shape = SubResource("RectangleShape2D_ihmks")
 [connection signal="body_entered" from="Ball/HitArea" to="Slingshot" method="_on_hit_area_body_entered"]
 [connection signal="body_entered" from="Ball2" to="Slingshot" method="_on_ball_body_entered"]
 [connection signal="body_entered" from="Ball2/HitArea" to="Slingshot" method="_on_hit_area_body_entered"]
+[connection signal="body_entered" from="FallZone" to="Slingshot" method="_on_fall_zone_body_entered"]
