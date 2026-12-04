@@ -1,7 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://save_data.cfg"
-const MAX_LEVEL := 4
+const MAX_LEVEL := 5
 
 var current_level: int = 1
 var level_positions: Dictionary = {}

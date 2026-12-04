@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cpynbd5o16026" path="res://level_hud.gd" id="1_lhhiu"]
 [ext_resource type="Texture2D" uid="uid://nb4a52glb4jm" path="res://btn_sound_on.png" id="2_frri5"]
 [ext_resource type="Texture2D" uid="uid://cfruh3vj4rdve" path="res://btn_yes.png" id="3_qnuq2"]
+[ext_resource type="Texture2D" uid="uid://cgxhh4o8m4oxs" path="res://btn_return_start.png" id="4_8tq42"]
 [ext_resource type="Texture2D" uid="uid://bf708e0nax7xc" path="res://btn_no.png" id="4_lhhiu"]
 [ext_resource type="Texture2D" uid="uid://blp1ya30r0vky" path="res://text_quit.png" id="6_1fuqk"]
 
@@ -45,6 +46,19 @@ offset_right = -250.0
 offset_bottom = 220.0
 grow_horizontal = 0
 texture_normal = ExtResource("2_frri5")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ReturnStartButton" type="TextureButton" parent="." unique_id=263894063]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -610.0
+offset_top = 60.0
+offset_right = -430.0
+offset_bottom = 220.0
+grow_horizontal = 0
+texture_normal = ExtResource("4_8tq42")
 ignore_texture_size = true
 stretch_mode = 5
 

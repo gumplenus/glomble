@@ -429,8 +429,8 @@ func show_result(is_success):
 func _on_result_ok_pressed():
 	if last_result_success:
 		GameState.clear_level_objects("Level4")
-		GameState.save_progress(4)
-		get_tree().call_deferred("change_scene_to_file", "res://main.tscn")
+		GameState.save_progress(5)
+		get_tree().call_deferred("change_scene_to_file", "res://level_5.tscn")
 	else:
 		get_tree().call_deferred("reload_current_scene")
 
